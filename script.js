@@ -1,6 +1,6 @@
 (function(){
  const layer=document.createElement('div');layer.id='bg';document.body.prepend(layer);
- const RATIO=493/740;
+ const RATIO=493/740; 
  function fill(){
   const w=document.documentElement.clientWidth, h=Math.ceil(w*RATIO);
   const H=Math.max(document.body.getBoundingClientRect().height,window.innerHeight)+120;
@@ -72,7 +72,7 @@ function solve(C){
  let primes=new Set(), plus=Array(n).fill(false);
 
  function snap(title,text,side,hit){
-  let h='<div class="step"><h3>'+title+'</h3><p>'+text+'</p><div class="scroll"><table class="m st">';
+  let h='<div class="step"><h3>'+title+'</h3><div class="scroll"><table class="m st">';
   h+='<tr><td class="hd"></td>';
   for(let j=0;j<n;j++)h+='<td class="pm">'+(plus[j]?'+':'')+'</td>';
   h+='<td class="hd"></td>'+(side?'<td class="sd">a<sub>i</sub></td><td class="sd">a<sub>i</sub>−b<sub>i</sub></td>':'')+'</tr>';
@@ -121,7 +121,7 @@ function solve(C){
     if(d<th-E){th=d;rs=[i]}else if(Math.abs(d-th)<E)rs.push(i);
    }
    const plusList=plus.map((p,j)=>p?j+1:0).filter(x=>x).join(', ');
-   snap(inner===1?'Шаги 1–2':'Шаг 2',
+   snap((inner===1?'Шаги 1–2':'Шаг 2')+' (θ = '+fmt(th)+')',
     'Отмечены «+» столбцы: '+plusList+'. Для строк с подчёркнутым элементом в «+»-столбце считаем a<sub>i</sub>−b<sub>i</sub>. Минимум θ = '+fmt(th)+', достигается в строке '+rs.map(r=>r+1).join(', ')+'.',side);
    // шаг 3
    for(let j=0;j<n;j++)if(plus[j])for(let i=0;i<n;i++)W[i][j]+=th;
@@ -174,7 +174,7 @@ function render(R,C){
   for(let j=0;j<n;j++)h+='<td class="'+(R.pairs[i].j===j?'hit':'')+'">'+fmt(C[i][j])+'</td>';
   h+='</tr>';
  }
- h+='</table></div></div><h2 class="s">Ход решения</h2>'+R.log.join('');
+ h+='</table></div></div><h2 class="s">Решение</h2>'+R.log.join('');
  $('out').innerHTML=h;
  $('out').scrollIntoView({behavior:'smooth',block:'start'});
 }
