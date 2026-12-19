@@ -1,7 +1,6 @@
-// Фон: картинка повторяется по вертикали, каждый второй кусок отражён
 (function(){
  const layer=document.createElement('div');layer.id='bg';document.body.prepend(layer);
- const RATIO=493/740; // высота/ширина bg.jpg
+ const RATIO=493/740; 
  function fill(){
   const w=document.documentElement.clientWidth, h=Math.ceil(w*RATIO);
   const H=Math.max(document.body.getBoundingClientRect().height,window.innerHeight)+120;
