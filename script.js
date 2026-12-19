@@ -47,7 +47,6 @@ function readGrid(){
  return C;
 }
 nSel.onchange=()=>buildGrid();
-// Enter переходит к следующей клетке, в последней клетке запускает решение
 $('grid').addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
  e.preventDefault();
@@ -90,7 +89,6 @@ function solve(C){
  }
  const counts=()=>{const c=Array(n).fill(0);U.forEach(u=>{if(u>=0)c[u]++});return c};
 
- // предварительный этап
  const cand=W.map(r=>{const m=Math.min(...r);return r.map((v,j)=>Math.abs(v-m)<E?j:-1).filter(j=>j>=0)});
  const used=Array(n).fill(0);
  cand.forEach((c,i)=>{if(c.length===1){U[i]=c[0];used[c[0]]++}});
@@ -107,7 +105,7 @@ function solve(C){
   let inner=0;
   while(true){
    if(++inner>300)throw new Error('слишком много шагов');
-   // шаг 2
+   
    const side=Array(n).fill(null);
    let th=Infinity, rs=[];
    for(let i=0;i<n;i++){
@@ -119,14 +117,14 @@ function solve(C){
     if(d<th-E){th=d;rs=[i]}else if(Math.abs(d-th)<E)rs.push(i);
    }
    snap((inner===1?'Шаги 1–2':'Шаг 2')+' (θ = '+fmt(th)+')',side);
-   // шаг 3
+   
    for(let j=0;j<n;j++)if(plus[j])for(let i=0;i<n;i++)W[i][j]+=th;
    for(const r of rs){
     const a=side[r].a;
     for(let j=0;j<n;j++)if(!plus[j]&&Math.abs(W[r][j]-a)<E){primes.add(r+','+j);break}
    }
    snap('Шаг 3');
-   // шаг 4
+   
    let only=-1;
    for(let j=0;j<n;j++){
     const hu=U.includes(j), hp=[...primes].some(p=>+p.split(',')[1]===j);
