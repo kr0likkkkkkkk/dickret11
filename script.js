@@ -20,11 +20,6 @@
  new ResizeObserver(fill).observe(document.body);
 })();
 
-const EX={
- a:[[8,1,4,8,9],[14,11,5,8,12],[14,2,10,11,14],[13,1,8,3,9],[8,3,1,2,3]],
- b:[[11,9,10,15,1],[17,12,13,18,8],[9,8,15,12,11],[6,11,13,16,6],[12,14,14,10,9]],
- c:[[10,3,3,5,4],[5,6,3,4,6],[10,7,6,6,10],[8,9,1,11,6],[11,12,8,8,2]]
-};
 const E=1e-9, $=id=>document.getElementById(id);
 const nSel=$('n');
 for(let k=2;k<=10;k++){const o=document.createElement('option');o.value=k;o.textContent=k;nSel.appendChild(o)}
@@ -42,7 +37,6 @@ function buildGrid(M){
  }
  $('grid').innerHTML=h;
 }
-function load(M){nSel.value=M.length;buildGrid(M)}
 function readGrid(){
  const n=+nSel.value, ins=$('grid').querySelectorAll('input'), C=[];
  for(let i=0;i<n;i++){C.push([]);for(let j=0;j<n;j++){
@@ -53,10 +47,6 @@ function readGrid(){
  return C;
 }
 nSel.onchange=()=>buildGrid();
-$('ex1').onclick=()=>load(EX.a);
-$('ex2').onclick=()=>load(EX.b);
-$('ex3').onclick=()=>load(EX.c);
-$('rnd').onclick=()=>{const n=+nSel.value;load(Array.from({length:n},()=>Array.from({length:n},()=>1+Math.floor(Math.random()*20))))};
 $('clr').onclick=()=>{buildGrid();$('out').innerHTML='';$('err').textContent=''};
 $('solve').onclick=()=>{
  const C=readGrid();
@@ -71,7 +61,7 @@ function solve(C){
  const n=C.length, W=C.map(r=>r.slice()), U=Array(n).fill(-1), log=[];
  let primes=new Set(), plus=Array(n).fill(false);
 
- function snap(title,text,side,hit){
+ function snap(title,side){
   let h='<div class="step"><h3>'+title+'</h3><div class="scroll"><table class="m st">';
   h+='<tr><td class="hd"></td>';
   for(let j=0;j<n;j++)h+='<td class="pm">'+(plus[j]?'+':'')+'</td>';
@@ -98,7 +88,7 @@ function solve(C){
  cand.forEach((c,i)=>{if(c.length===1){U[i]=c[0];used[c[0]]++}});
  cand.forEach((c,i)=>{if(c.length>1){
   let j=c.slice().sort((x,y)=>used[x]-used[y])[0];U[i]=j;used[j]++}});
- snap('Предварительный этап','В каждой строке подчёркнут минимальный элемент. Строки с одним минимумом обработаны первыми, в остальных подчёркивания расставлены так, чтобы столбцы совпадали реже.');
+ snap('Предварительный этап');
 
  let outer=0;
  while(counts().some(c=>c!==1)){
@@ -120,16 +110,14 @@ function solve(C){
     side[i]={a,d};
     if(d<th-E){th=d;rs=[i]}else if(Math.abs(d-th)<E)rs.push(i);
    }
-   const plusList=plus.map((p,j)=>p?j+1:0).filter(x=>x).join(', ');
-   snap((inner===1?'Шаги 1–2':'Шаг 2')+' (θ = '+fmt(th)+')',
-    'Отмечены «+» столбцы: '+plusList+'. Для строк с подчёркнутым элементом в «+»-столбце считаем a<sub>i</sub>−b<sub>i</sub>. Минимум θ = '+fmt(th)+', достигается в строке '+rs.map(r=>r+1).join(', ')+'.',side);
+   snap((inner===1?'Шаги 1–2':'Шаг 2')+' (θ = '+fmt(th)+')',side);
    // шаг 3
    for(let j=0;j<n;j++)if(plus[j])for(let i=0;i<n;i++)W[i][j]+=th;
    for(const r of rs){
     const a=side[r].a;
     for(let j=0;j<n;j++)if(!plus[j]&&Math.abs(W[r][j]-a)<E){primes.add(r+','+j);break}
    }
-   snap('Шаг 3','Элементы «+»-столбцов увеличены на θ = '+fmt(th)+'. Элемент a<sub>r</sub> отмечен штрихом.');
+   snap('Шаг 3');
    // шаг 4
    let only=-1;
    for(let j=0;j<n;j++){
@@ -138,25 +126,24 @@ function solve(C){
     if(hp&&!hu&&only<0)only=j;
    }
    if(only>=0){
-    let j=only, chain=[];
+    let j=only;
     for(let g=0;g<n+2;g++){
      const p=[...primes].find(p=>+p.split(',')[1]===j);
      if(!p)break;
      const i=+p.split(',')[0];
      primes.delete(p);
      const k=U[i];U[i]=j;
-     chain.push('строка '+(i+1)+': подчёркивание перенесено из столбца '+(k+1)+' в столбец '+(j+1));
      if(U.includes(k))break;
      j=k;
     }
-    snap('Шаги 4–6','Столбец '+(only+1)+' содержит только штрихованный элемент. Подчёркиваем его и снимаем штрих; прежнее подчёркивание в той же строке убираем ('+chain.join('; ')+').');
+    snap('Шаги 4–6');
     break;
    }
-   snap('Шаг 4','Столбцы с подчёркнутым и штрихованным элементами отмечены «+». Столбца только со штрихованным элементом нет, возвращаемся к шагу 2.');
+   snap('Шаг 4');
   }
   primes=new Set();plus=Array(n).fill(false);
   const ok=counts().every(c=>c===1);
-  snap('Шаг 7',ok?'В каждом столбце есть подчёркнутый элемент. Алгоритм закончен.':'Остались столбцы без подчёркнутых элементов. Убираем все пометки, кроме подчёркиваний, и переходим к шагу 1.');
+  snap('Шаг 7');
  }
  const pairs=U.map((j,i)=>({i,j,c:C[i][j]}));
  return{pairs,total:pairs.reduce((s,p)=>s+p.c,0),log};
@@ -178,4 +165,4 @@ function render(R,C){
  $('out').innerHTML=h;
  $('out').scrollIntoView({behavior:'smooth',block:'start'});
 }
-buildGrid(EX.a);
+buildGrid();
