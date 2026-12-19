@@ -1,6 +1,7 @@
+// Фон: картинка повторяется по вертикали, каждый второй кусок отражён
 (function(){
  const layer=document.createElement('div');layer.id='bg';document.body.prepend(layer);
- const RATIO=493/740; 
+ const RATIO=493/740; // высота/ширина bg.jpg
  function fill(){
   const w=document.documentElement.clientWidth, h=Math.ceil(w*RATIO);
   const H=Math.max(document.body.getBoundingClientRect().height,window.innerHeight)+120;
@@ -47,6 +48,14 @@ function readGrid(){
  return C;
 }
 nSel.onchange=()=>buildGrid();
+// Enter переходит к следующей клетке, в последней клетке запускает решение
+$('grid').addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+ e.preventDefault();
+ const ins=[...$('grid').querySelectorAll('input')], k=ins.indexOf(e.target);
+ if(k<ins.length-1){ins[k+1].focus();ins[k+1].select()}
+ else $('solve').click();
+});
 $('clr').onclick=()=>{buildGrid();$('out').innerHTML='';$('err').textContent=''};
 $('solve').onclick=()=>{
  const C=readGrid();
